@@ -1,3 +1,5 @@
+from eval.error_audit import classify
+from eval.human_eval import score_item
 from eval.tool_eval import bootstrap, item_metrics, summarize
 
 
@@ -21,3 +23,17 @@ def test_malformed_calls_are_scored_without_crashing():
     assert not malformed["target_valid"]
     assert not malformed["tool_exact"]
     assert malformed["hallucinated_tool"]
+
+
+def test_exact_match_does_not_treat_numbers_as_booleans() -> None:
+    gold = {"calls": [{"tool": "toggle_mic", "arguments": {"enabled": True}}]}
+    raw = '{"calls":[{"tool":"toggle_mic","arguments":{"enabled":1}}]}'
+    item = item_metrics({"target": gold}, raw)
+    assert item["target_valid"] is False  # the tool schema already rejects it
+    assert item["full_exact"] is False
+    assert classify(gold, raw) == "invalid_target_schema"
+    scored = score_item([gold], raw)
+    assert scored["full_exact"] is False and scored["failure"] == "invalid_target_schema"
+    # Key order is still irrelevant.
+    reordered = '{"calls":[{"arguments":{"enabled":true},"tool":"toggle_mic"}]}'
+    assert item_metrics({"target": gold}, reordered)["full_exact"] is True
