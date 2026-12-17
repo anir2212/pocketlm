@@ -8,7 +8,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from eval.tool_eval import parse_output
+from eval.tool_eval import parse_output, same_json
 from tools_api.executor import validate_target
 
 FORMATS = ("F16", "Q8_0", "Q5_K_M", "Q4_K_M")
@@ -34,7 +34,7 @@ def classify(gold: dict, raw: str) -> str:
         return "invalid_json_object"
     if not validate_target(predicted):
         return "invalid_target_schema"
-    if predicted == gold:
+    if same_json(predicted, gold):
         return "exact"
     if _kind(predicted) != _kind(gold):
         return "wrong_response_kind"

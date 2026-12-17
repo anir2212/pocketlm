@@ -2,6 +2,10 @@
 
 Sections follow the order in which checks were completed. A later measured section supersedes an earlier statement that a run was still pending at that checkpoint.
 
+## Public-function prompt correction, 12 December 2026
+
+`train/formatting.py` gave the 2,391 public Glaive `general_function` rows described below in [M2](#m2-corpus-engineering) the same "You control only this mock local device" system message as the mock-device rows, offering `clarification`/`refusal` response kinds that `data/clean.py` never assigns this source. These rows carry an arbitrary real-world API tool, not a mock-device one, so the completed rank-8, rank-16, and NF4 QLoRA SFT runs trained on this false framing for 2,391 of 7,969 training rows, 30%. Public rows now get their own system message naming only that row's declared tool and the `calls`-only contract; device rows are unchanged. `tests/test_formatting.py` pins both messages and fails on the prior code. This is a training-prompt correction for future runs, **not a retraining or rescoring of the measured adapters below**; their held-out numbers stand as measured under the old prompt. `make test` passed **43 tests** (38 prior, 5 new) and Ruff passed.
+
 ## DPO entry point and saved-pair audit, 11 November 2026
 
 The completed rank-8 LoRA adapter remains the validation-selected SFT checkpoint. The `make dpo`, `make eval`, `make eval-general`, and `make quant` entry points previously read `runs/best_sft_adapter.txt`, which was never produced because the rank-16/32 comparison did not finish. They now default explicitly to `runs/sft_r8_lr1e4_2k/adapter` through `SFT_ADAPTER`; an override is required after a new selection. A missing adapter fails before an expensive target starts. This is a command-path correction, **not a new model result**.

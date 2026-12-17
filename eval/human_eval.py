@@ -17,7 +17,14 @@ from pathlib import Path
 from eval.compare_runs import paired_summary
 from eval.error_audit import classify, stratum
 from eval.human_set import default_references, kind, load_set
-from eval.tool_eval import BASE, REVISION, bootstrap, item_metrics, parse_output
+from eval.tool_eval import (
+    BASE,
+    REVISION,
+    bootstrap,
+    item_metrics,
+    parse_output,
+    same_json,
+)
 from tools_api.executor import validate_target
 
 SELECTED_ADAPTER = Path("runs/sft_r8_lr1e4_2k/adapter")
@@ -118,7 +125,7 @@ def score_item(targets: list[dict], raw: str) -> dict:
     share it, so the call/refusal/clarification denominators never depend on the output.
     """
     predicted = parse_output(raw)
-    index = next((i for i, target in enumerate(targets) if predicted == target), 0)
+    index = next((i for i, target in enumerate(targets) if same_json(predicted, target)), 0)
     item = item_metrics({"target": targets[index]}, raw)
     item["matched_alternative"] = item["full_exact"] and index > 0
     item["kind_correct"] = (predicted is not None and validate_target(predicted)

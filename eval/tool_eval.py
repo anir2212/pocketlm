@@ -28,6 +28,11 @@ def parse_output(raw: str) -> dict | None:
     return parsed if isinstance(parsed, dict) else None
 
 
+def same_json(left: object, right: object) -> bool:
+    """JSON equality: key order is ignored, but ``1`` and ``true`` differ, unlike ``==``."""
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
 def atoms(target: dict) -> Counter:
     result = Counter()
     for call in target.get("calls", []):
@@ -43,15 +48,15 @@ def item_metrics(row: dict, raw: str) -> dict:
     kinds = {
         "json_valid": predicted is not None,
         "target_valid": predicted is not None and validate_target(predicted),
-        "full_exact": predicted == gold,
+        "full_exact": same_json(predicted, gold),
         "tool_exact": (has_calls and predicted is not None and isinstance(
             predicted.get("calls"), list) and
             all(isinstance(call, dict) for call in predicted["calls"]) and
             [call.get("tool") for call in predicted["calls"]] ==
             [call["tool"] for call in gold["calls"]]),
         "hallucinated_tool": False,
-        "correct_refusal": "refusal" in gold and predicted == gold,
-        "correct_clarification": "clarification" in gold and predicted == gold,
+        "correct_refusal": "refusal" in gold and same_json(predicted, gold),
+        "correct_clarification": "clarification" in gold and same_json(predicted, gold),
         "has_calls": has_calls,
         "is_refusal": "refusal" in gold,
         "is_clarification": "clarification" in gold,
