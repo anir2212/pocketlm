@@ -29,6 +29,8 @@ make data
 uv run --no-sync pytest -q tests
 ```
 
+The `Tests` GitHub workflow runs `uv sync --locked --extra test` under Python 3.12, then `make test` (pytest and Ruff), on every pull request and push to `main`.
+
 The scratch-model run and corpus build are reproducible locally. LoRA and GGUF comparisons have measured results; the full DPO comparison remains unmeasured. The optional [Colab notebook](colab/Run_PocketLM.ipynb) runs one GPU experiment at a time. Build its upload archive with `uv run python -m colab.build_bundle`.
 
 The DPO, held-out evaluation, general evaluation, and merge targets now default to the completed validation-selected rank-8 adapter at `runs/sft_r8_lr1e4_2k/adapter`. The previous selector file is absent because the three-rank LoRA comparison did not finish. After selecting a new adapter by internal validation loss, pass `SFT_ADAPTER=/path/to/adapter` explicitly. The targets stop before expensive work if that adapter file is missing. The saved preference report retained only **9** negatives, and the two-step beta-0.1 run was a smoke check, not a measured DPO quality result. See the [dated artifact audit](RESULTS.md#dpo-entry-point-and-saved-pair-audit-11-november-2026).
