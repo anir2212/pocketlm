@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 
@@ -14,7 +15,11 @@ def select(candidates: list[Path], output: Path) -> Path:
         loss = metrics.get("eval_loss")
         if loss is None:
             raise ValueError(f"missing evaluation loss: {candidate}")
-        scored.append((float(loss), candidate))
+        loss = float(loss)
+        if not math.isfinite(loss):
+            # NaN never compares lower, so a diverged run listed first would win.
+            raise ValueError(f"non-finite evaluation loss {loss}: {candidate}")
+        scored.append((loss, candidate))
     if not scored:
         raise ValueError("no candidate runs")
     best = min(scored, key=lambda item: item[0])[1] / "adapter"
